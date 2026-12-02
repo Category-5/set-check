@@ -27,11 +27,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Uploads are not configured" }, { status: 500 })
     }
 
-    const { data: playlist } = await supabase
+    const { data: playlist, error: lookupError } = await supabase
       .from("playlists")
       .select("id")
       .eq("id", playlistId)
       .maybeSingle()
+
+    if (lookupError) {
+      console.error("Error looking up playlist:", lookupError)
+      return NextResponse.json({ error: "Upload failed" }, { status: 500 })
+    }
 
     if (!playlist) {
       return NextResponse.json({ error: "Playlist not found" }, { status: 404 })
